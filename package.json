@@ -1,0 +1,13 @@
+{
+  "name": "world-001",
+  "private": true,
+  "version": "1.0.0",
+  "description": "World 001 — an autonomous one-square-kilometre East Asian village, rendered with Three.js.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "license": "UNLICENSED"
+}
