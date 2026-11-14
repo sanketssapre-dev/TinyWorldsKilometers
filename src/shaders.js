@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
-const lampSlots = Array.from({ length: 16 }, () => new THREE.Vector3(0, -500, 0));
+const lampSlots = Array.from({ length: 48 }, () => new THREE.Vector4(0, -500, 0, 0));
 let lampCount = 0;
 
-export function registerLamp(x, y, z) {
+export function registerLamp(x, y, z, weight = 1) {
   if (lampCount >= lampSlots.length) return;
-  lampSlots[lampCount].set(x, y, z);
+  lampSlots[lampCount].set(x, y, z, weight);
   lampCount += 1;
 }
 
@@ -90,7 +90,7 @@ uniform vec3 uGroundFill;
 uniform float uFill;
 uniform float uNight;
 uniform float uLampStrength;
-uniform vec3 uLamps[16];
+uniform vec4 uLamps[48];
 uniform float uSpeckle;
 uniform float uNightShift;
 uniform float uDetail;
@@ -158,9 +158,13 @@ void main() {
   col += albedo * uMoonColor * moonWrap * uMoonIntensity;
 
   vec3 lamps = vec3(0.0);
-  for (int i = 0; i < 16; i++) {
-    float d = distance(vWorld, uLamps[i]);
-    lamps += vec3(1.0, 0.62, 0.3) * exp(-d * d / 160.0);
+  if (uLampStrength > 0.0) {
+    for (int i = 0; i < 48; i++) {
+      vec4 lamp = uLamps[i];
+      float d = distance(vWorld.xz, lamp.xz);
+      vec3 contrib = vec3(1.0, 0.62, 0.3) * exp(-d * d / 28.0) * lamp.w;
+      lamps = max(lamps, contrib);
+    }
   }
   col += lamps * uLampStrength;
 
@@ -242,9 +246,5 @@ export function updateLitMaterials(env) {
     u.uFill.value = env.fill;
     u.uNight.value = env.night;
     u.uLampStrength.value = env.lamps * 1.35;
-    const lamps = u.uLamps.value;
-    for (let lamp = 0; lamp < lampSlots.length; lamp += 1) {
-      lamps[lamp].copy(lampSlots[lamp]);
-    }
   }
 }

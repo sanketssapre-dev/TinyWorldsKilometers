@@ -39,18 +39,23 @@ export function createTextures() {
   });
 
   const roof = canvasTexture(256, (g, s) => {
-    g.fillStyle = '#c5ccd1';
+    g.fillStyle = '#3e464e';
     g.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += 14) {
-      g.fillStyle = y % 28 === 0 ? '#8e979e' : '#aeb6bc';
-      g.fillRect(0, y, s, 2);
-      g.strokeStyle = 'rgba(70, 78, 84, 0.35)';
+    for (let y = 0; y < s; y += 16) {
+      g.fillStyle = y % 32 === 0 ? '#2a3138' : '#4a535c';
+      g.fillRect(0, y, s, 13);
+      g.fillStyle = '#23282d';
+      g.fillRect(0, y + 13, s, 3);
+      g.strokeStyle = 'rgba(18, 20, 24, 0.55)';
       g.lineWidth = 1;
-      for (let x = (y / 14) % 2 === 0 ? 0 : 9; x < s; x += 18) {
+      const shift = (y / 16) % 2 === 0 ? 0 : 10;
+      for (let x = shift; x < s; x += 20) {
         g.beginPath();
         g.moveTo(x, y);
-        g.lineTo(x, y + 14);
+        g.lineTo(x, y + 13);
         g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.05)';
+        g.fillRect(x + 1, y + 1, 8, 3);
       }
     }
   }, true);
@@ -149,43 +154,22 @@ export function createTextures() {
   });
 
   const blossom = canvasTexture(512, (g, s) => {
-    g.fillStyle = '#f4c5d0';
+    g.fillStyle = '#f6d0d8';
     g.fillRect(0, 0, s, s);
-    const patches = [
-      ['#d97890', 0.22],
-      ['#c45d78', 0.16],
-      ['#f7dde4', 0.2],
-      ['#e89aaf', 0.18],
-      ['#b84d6a', 0.12],
-    ];
-    for (let i = 0; i < 36; i += 1) {
-      const tone = patches[i % patches.length];
-      g.fillStyle = hexAlpha(tone[0], 0.35 + Math.random() * 0.4);
-      g.beginPath();
-      g.ellipse(
-        Math.random() * s,
-        Math.random() * s,
-        28 + Math.random() * 70,
-        22 + Math.random() * 48,
-        Math.random() * Math.PI,
-        0,
-        Math.PI * 2,
-      );
-      g.fill();
-    }
-    for (let i = 0; i < 90; i += 1) {
+    for (let i = 0; i < 220; i += 1) {
       const x = Math.random() * s;
       const y = Math.random() * s;
-      const r = 7 + Math.random() * 11;
-      const pale = Math.random() > 0.55;
-      g.fillStyle = pale ? '#fff7f8' : '#f3b4c3';
+      const r = 4 + Math.random() * 7;
+      const pale = Math.random();
+      const petal = pale > 0.72 ? '#fff8f8' : pale > 0.35 ? '#f3b7c4' : '#d97890';
+      g.fillStyle = petal;
       for (let p = 0; p < 5; p += 1) {
-        const a = (p / 5) * Math.PI * 2;
+        const a = (p / 5) * Math.PI * 2 + 0.3;
         g.beginPath();
-        g.ellipse(x + Math.cos(a) * r * 0.42, y + Math.sin(a) * r * 0.42, r * 0.48, r * 0.28, a, 0, Math.PI * 2);
+        g.ellipse(x + Math.cos(a) * r * 0.42, y + Math.sin(a) * r * 0.42, r * 0.5, r * 0.28, a, 0, Math.PI * 2);
         g.fill();
       }
-      g.fillStyle = '#f0d48a';
+      g.fillStyle = pale > 0.8 ? '#fff4c8' : '#e7b56a';
       g.beginPath();
       g.arc(x, y, r * 0.16, 0, Math.PI * 2);
       g.fill();
@@ -276,8 +260,4 @@ function hexAlpha(hex, alpha) {
   const gch = (n >> 8) & 255;
   const b = n & 255;
   return `rgba(${r}, ${gch}, ${b}, ${alpha})`;
-}
-
-export function srgb(hex) {
-  return new THREE.Color(hex);
 }

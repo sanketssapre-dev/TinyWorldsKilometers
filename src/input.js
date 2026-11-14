@@ -5,6 +5,8 @@ export function createInput() {
     right: false,
     up: false,
     down: false,
+    zoomIn: false,
+    zoomOut: false,
   };
 
   function sync() {
@@ -12,6 +14,8 @@ export function createInput() {
     state.right = keys.has('ArrowRight');
     state.up = keys.has('ArrowUp');
     state.down = keys.has('ArrowDown');
+    state.zoomIn = keys.has('KeyW');
+    state.zoomOut = keys.has('KeyS');
   }
 
   async function toggleFullscreen() {

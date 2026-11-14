@@ -4,6 +4,12 @@ An independent ambient world: one fictional square kilometre of East Asian count
 
 The village runs in the browser with Three.js. Leave it fullscreen on a second monitor. The landscape keeps its own time whether or not anyone is watching.
 
+## Published
+
+A push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): Node 20, `npm run build`, then the `dist` artifact is deployed to GitHub Pages.
+
+**https://sanketssapre-dev.github.io/TinyWorldsKilometers/**
+
 ## Run
 
 ```bash

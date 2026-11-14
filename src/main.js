@@ -8,12 +8,14 @@ import { createCelestial } from './celestial.js';
 import { createTerrain } from './terrain.js';
 import { createWater } from './water.js';
 import { createVillage } from './village.js';
-import { createFields } from './fields.js';
 import { createVegetation } from './vegetation.js';
 import { createProps } from './props.js';
-import { createFireflies } from './fireflies.js';
+import { createShrines } from './shrines.js';
+import { createVillagers } from './villagers.js';
+import { createPatrol } from './patrol.js';
+import { createPerimeter } from './perimeter.js';
 import { updateLitMaterials } from './shaders.js';
-import { FIELDS, HOUSES } from './layout.js';
+import { HOUSES } from './layout.js';
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -22,6 +24,8 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+let shadowAt = 1;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -37,15 +41,18 @@ const clock = createClock();
 const input = createInput();
 const rig = createCameraRig(camera);
 const textures = createTextures();
-const sky = createSky(scene);
+const sky = createSky(scene, camera);
 const celestial = createCelestial(scene, textures);
-const terrain = createTerrain(scene, HOUSES, FIELDS);
-const water = createWater(scene);
+const terrain = createTerrain(scene, HOUSES);
+const water = createWater(scene, terrain);
 const village = createVillage(scene, terrain, textures);
-createFields(scene, terrain);
-const vegetation = createVegetation(scene, terrain, textures);
+createVegetation(scene, terrain, textures);
 const props = createProps(scene, terrain, textures);
-const fireflies = createFireflies(scene, vegetation.habitats);
+const shrines = createShrines(scene, terrain, textures);
+const villagers = createVillagers(scene, terrain);
+const patrol = createPatrol(scene, terrain);
+const digiwall = new URLSearchParams(window.location.search).has('digiwall');
+const perimeter = digiwall ? createPerimeter(scene, terrain) : null;
 
 function fit() {
   const width = window.innerWidth || document.documentElement.clientWidth;
@@ -70,16 +77,26 @@ function paint(dt) {
   const env = celestial.update(time);
   env.seconds = performance.now() / 1000;
   rig.update(dt, input);
-  sky.update(env);
+  sky.update(env, renderer.domElement.width, renderer.domElement.height);
+  terrain.washSnow(env.night);
   updateLitMaterials(env);
   village.update(env, env.seconds);
   props.update(env, env.seconds);
+  shrines.update(env);
+  villagers.update(dt, time.hours);
+  patrol.update(dt);
+  if (perimeter) perimeter.update(env.seconds);
   water.update(env);
-  fireflies.update(env.seconds, env);
   scene.fog.color.copy(env.fog);
   scene.fog.density = env.fogDensity;
   renderer.toneMappingExposure = env.exposure;
   renderer.setClearColor(env.horizon);
+  const steering = input.left || input.right || input.up || input.down || input.zoomIn || input.zoomOut;
+  shadowAt += dt;
+  if (!steering && shadowAt > 0.4) {
+    shadowAt = 0;
+    renderer.shadowMap.needsUpdate = true;
+  }
   renderer.render(scene, camera);
 }
 
@@ -91,6 +108,15 @@ if (typeof ResizeObserver !== 'undefined') {
   const observer = new ResizeObserver(() => paint(0));
   observer.observe(document.documentElement);
 }
+
+function restStatic(root) {
+  root.traverse((obj) => {
+    if (obj.userData.moves) return;
+    obj.updateMatrix();
+    obj.matrixAutoUpdate = false;
+  });
+}
+restStatic(scene);
 
 let last = performance.now();
 function frame(now) {

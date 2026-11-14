@@ -7,6 +7,12 @@ const NIGHT_ZENITH = new THREE.Color('#141b30');
 const NIGHT_HORIZON = new THREE.Color('#314864');
 const SET_ZENITH = new THREE.Color('#45506e');
 const SET_HORIZON = new THREE.Color('#e7a184');
+const AFTER_ZENITH = new THREE.Color('#b7a48c');
+const AFTER_HORIZON = new THREE.Color('#efc29a');
+const DAY_GROUND = new THREE.Color('#7d8b58');
+const NIGHT_GROUND = new THREE.Color('#1c2a22');
+const DAY_AMBIENT = new THREE.Color('#fff8ee');
+const NIGHT_AMBIENT = new THREE.Color('#8ea4c8');
 const SUN_NOON = new THREE.Color('#fff4d8');
 const SUN_SET = new THREE.Color('#ffb07a');
 const MOON_COL = new THREE.Color('#d5def8');
@@ -29,6 +35,8 @@ export function createCelestial(scene, textures) {
   key.shadow.bias = -0.00035;
   key.shadow.normalBias = 0.18;
   key.shadow.radius = 2.5;
+  key.shadow.camera.updateProjectionMatrix();
+  key.userData.moves = true;
   scene.add(key);
   scene.add(key.target);
 
@@ -46,6 +54,7 @@ export function createCelestial(scene, textures) {
   }));
   sunGlow.scale.set(780, 780, 1);
   sun.add(sunGlow);
+  sun.userData.moves = true;
   scene.add(sun);
 
   const moon = new THREE.Mesh(
@@ -93,6 +102,7 @@ export function createCelestial(scene, textures) {
   moonGlow.scale.set(340, 340, 1);
   moon.add(moonGlow);
   moon.renderOrder = 2;
+  moon.userData.moves = true;
   scene.add(moon);
 
   const sunDir = new THREE.Vector3();
@@ -111,27 +121,33 @@ export function createCelestial(scene, textures) {
   }
 
   function update(time) {
-    const sunT = ((time.absoluteHours - 6) / 24) * Math.PI * 2;
-    const moonT = ((time.absoluteHours - 6) / 24.84) * Math.PI * 2 + Math.PI;
+    const sunHours = ((time.hours % 24) + 24) % 24;
+    const moonCycle = 24.84;
+    const moonHours = ((time.absoluteHours % moonCycle) + moonCycle) % moonCycle;
+    const sunT = ((sunHours - 6) / 24) * Math.PI * 2;
+    const moonT = ((moonHours - 6) / moonCycle) * Math.PI * 2 + Math.PI;
     bodyDirection(sunT, sunDir);
     bodyDirection(moonT, moonDir);
 
     const phase = Math.pow(Math.max(0, -sunDir.dot(moonDir)), 0.55);
-    const day = smoothstep(-0.04, 0.32, sunDir.y);
-    const night = smoothstep(0.16, -0.14, sunDir.y);
-    const sunset = Math.exp(-((sunDir.y - 0.02) ** 2) / 0.018);
-    const lamps = smoothstep(0.14, -0.06, sunDir.y);
-    const fireflies = smoothstep(0.04, -0.1, sunDir.y);
+    const day = smoothstep(-0.08, 0.42, sunDir.y);
+    const night = smoothstep(0.02, -0.42, sunDir.y);
+    const above = smoothstep(-0.02, 0.1, sunDir.y);
+    const afternoon = smoothstep(0.78, 0.16, sunDir.y) * above;
+    const sunset = Math.exp(-((sunDir.y - 0.02) ** 2) / 0.05);
+    const lamps = smoothstep(0.2, -0.16, sunDir.y);
 
     zenith.copy(NIGHT_ZENITH).lerp(DAY_ZENITH, day);
+    zenith.lerp(AFTER_ZENITH, afternoon * 0.55);
     scratchA.copy(SET_ZENITH);
     zenith.lerp(scratchA, sunset * 0.82);
     horizon.copy(NIGHT_HORIZON).lerp(DAY_HORIZON, day);
-    horizon.lerp(SET_HORIZON, sunset * 0.9);
+    horizon.lerp(AFTER_HORIZON, afternoon * 0.72);
+    horizon.lerp(SET_HORIZON, sunset * 0.92);
 
-    sunColor.copy(SUN_NOON).lerp(SUN_SET, smoothstep(0.45, -0.02, sunDir.y));
-    const sunIntensity = smoothstep(-0.03, 0.22, sunDir.y) * (2.35 + sunset * 0.4);
-    const moonIntensity = smoothstep(-0.04, 0.18, moonDir.y) * (0.18 + phase * 0.72) * (0.35 + night * 0.85);
+    sunColor.copy(SUN_NOON).lerp(SUN_SET, smoothstep(0.72, -0.04, sunDir.y));
+    const sunIntensity = smoothstep(-0.08, 0.34, sunDir.y) * (2.2 + sunset * 0.5);
+    const moonIntensity = smoothstep(-0.06, 0.22, moonDir.y) * (0.18 + phase * 0.72) * (0.35 + night * 0.85);
 
     const useMoon = moonDir.y > sunDir.y && sunDir.y < 0.06;
     const keyDir = useMoon ? moonDir : sunDir;
@@ -139,12 +155,11 @@ export function createCelestial(scene, textures) {
     key.target.position.set(0, 0, 0);
     key.intensity = useMoon ? moonIntensity * 1.4 : sunIntensity;
     key.color.copy(useMoon ? MOON_COL : sunColor);
-    key.shadow.camera.updateProjectionMatrix();
 
     hemi.color.copy(horizon);
-    hemi.groundColor.set(night > 0.5 ? '#1c2a22' : '#7d8b58');
+    hemi.groundColor.copy(DAY_GROUND).lerp(NIGHT_GROUND, night);
     hemi.intensity = 0.2 + day * 0.5 - night * 0.08;
-    ambient.color.set(night > 0.5 ? '#8ea4c8' : '#fff8ee');
+    ambient.color.copy(DAY_AMBIENT).lerp(NIGHT_AMBIENT, night);
     ambient.intensity = 0.07 + day * 0.08 + night * 0.04;
 
     const sunDist = 4700;
@@ -174,7 +189,6 @@ export function createCelestial(scene, textures) {
       fill: 0.16 + day * 0.06,
       night,
       lamps,
-      fireflies,
       sunset,
       zenith,
       horizon,
