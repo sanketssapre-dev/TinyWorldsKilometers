@@ -49,22 +49,37 @@
     .title-frame {
       position: relative;
       text-align: center;
-      padding: 2.6rem 3.2rem 2.2rem;
-      max-width: min(40rem, calc(100vw - 2.5rem));
+      padding: 2.8rem 3.5rem 2.4rem;
+      max-width: min(40rem, calc(100vw - 5rem));
+      border: 2px solid #7a3a34;
+      background: rgba(244, 241, 232, 0.72);
+    }
+
+    .title-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1.5px solid #7a3a34;
+      pointer-events: none;
     }
 
     .title-frame .corner {
       position: absolute;
-      width: 2rem;
-      height: 2rem;
-      display: grid;
-      place-items: center;
+      width: 64px;
+      height: 64px;
+      z-index: 1;
     }
 
-    .title-frame .c-tl { top: 0.55rem; left: 0.55rem; }
-    .title-frame .c-tr { top: 0.55rem; right: 0.55rem; }
-    .title-frame .c-bl { bottom: 0.55rem; left: 0.55rem; }
-    .title-frame .c-br { bottom: 0.55rem; right: 0.55rem; }
+    .title-frame .corner svg {
+      display: block;
+      width: 64px;
+      height: 64px;
+    }
+
+    .title-frame .c-tl { top: -22px; left: -22px; }
+    .title-frame .c-tr { top: -22px; right: -22px; }
+    .title-frame .c-bl { bottom: -22px; left: -22px; }
+    .title-frame .c-br { bottom: -22px; right: -22px; }
 
     .flight-title {
       margin: 0;
@@ -94,54 +109,25 @@
 <body>
   <div id="loader">
     <div class="title-frame">
-      <div class="corner c-tl" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <path d="M2 0 L20 0 L20 20 L0 20 Z" fill="none" stroke="#9a463c" stroke-width="0.5" opacity="0.45"/>
-          <path d="M2 0 L6 3 L6 2" fill="#9a463c"/>
-          <path d="M0 2 L3 6 L0 6" fill="#9a463c"/>
-          <path d="M20 0 L16 3 L20 2" fill="#9a463c"/>
-          <path d="M20 20 L16 17 L20 17" fill="#9a463c"/>
-          <path d="M0 20 L3 16 L0 16" fill="#9a463c"/>
-          <circle cx="11" cy="11" r="5" fill="none" stroke="#9a463c" stroke-width="0.4" opacity="0.4"/>
-          <circle cx="11" cy="11" r="2" fill="#c47b86"/>
-        </svg>
-      </div>
-      <div class="corner c-tr" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <path d="M2 0 L20 0 L20 20 L0 20 Z" fill="none" stroke="#9a463c" stroke-width="0.5" opacity="0.45"/>
-          <path d="M2 0 L6 3 L6 2" fill="#9a463c"/>
-          <path d="M0 2 L3 6 L0 6" fill="#9a463c"/>
-          <path d="M20 0 L16 3 L20 2" fill="#9a463c"/>
-          <path d="M20 20 L16 17 L20 17" fill="#9a463c"/>
-          <path d="M0 20 L3 16 L0 16" fill="#9a463c"/>
-          <circle cx="11" cy="11" r="5" fill="none" stroke="#9a463c" stroke-width="0.4" opacity="0.4"/>
-          <circle cx="11" cy="11" r="2" fill="#c47b86"/>
-        </svg>
-      </div>
-      <div class="corner c-bl" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <path d="M2 0 L20 0 L20 20 L0 20 Z" fill="none" stroke="#9a463c" stroke-width="0.5" opacity="0.45"/>
-          <path d="M2 0 L6 3 L6 2" fill="#9a463c"/>
-          <path d="M0 2 L3 6 L0 6" fill="#9a463c"/>
-          <path d="M20 0 L16 3 L20 2" fill="#9a463c"/>
-          <path d="M20 20 L16 17 L20 17" fill="#9a463c"/>
-          <path d="M0 20 L3 16 L0 16" fill="#9a463c"/>
-          <circle cx="11" cy="11" r="5" fill="none" stroke="#9a463c" stroke-width="0.4" opacity="0.4"/>
-          <circle cx="11" cy="11" r="2" fill="#c47b86"/>
-        </svg>
-      </div>
-      <div class="corner c-br" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <path d="M2 0 L20 0 L20 20 L0 20 Z" fill="none" stroke="#9a463c" stroke-width="0.5" opacity="0.45"/>
-          <path d="M2 0 L6 3 L6 2" fill="#9a463c"/>
-          <path d="M0 2 L3 6 L0 6" fill="#9a463c"/>
-          <path d="M20 0 L16 3 L20 2" fill="#9a463c"/>
-          <path d="M20 20 L16 17 L20 17" fill="#9a463c"/>
-          <path d="M0 20 L3 16 L0 16" fill="#9a463c"/>
-          <circle cx="11" cy="11" r="5" fill="none" stroke="#9a463c" stroke-width="0.4" opacity="0.4"/>
-          <circle cx="11" cy="11" r="2" fill="#c47b86"/>
-        </svg>
-      </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="corner-seal" viewBox="0 0 46 46">
+          <rect x="2" y="2" width="42" height="42" fill="#f7f3ea" stroke="#7a3a34" stroke-width="3"/>
+          <path d="M2.5 2.5 L15 2.5 L11.5 8.5 Z" fill="#7a3a34"/>
+          <path d="M2.5 2.5 L2.5 15 L8.5 11.5 Z" fill="#7a3a34"/>
+          <path d="M43.5 2.5 L31 2.5 L34.5 8.5 Z" fill="#7a3a34"/>
+          <path d="M43.5 2.5 L43.5 15 L37.5 11.5 Z" fill="#7a3a34"/>
+          <path d="M2.5 43.5 L15 43.5 L11.5 37.5 Z" fill="#7a3a34"/>
+          <path d="M2.5 43.5 L2.5 31 L8.5 34.5 Z" fill="#7a3a34"/>
+          <path d="M43.5 43.5 L31 43.5 L34.5 37.5 Z" fill="#7a3a34"/>
+          <path d="M43.5 43.5 L43.5 31 L37.5 34.5 Z" fill="#7a3a34"/>
+          <circle cx="23" cy="23" r="10" fill="none" stroke="#7a3a34" stroke-width="2.2"/>
+          <circle cx="23" cy="23" r="5.2" fill="#c45b6e"/>
+        </symbol>
+      </svg>
+      <div class="corner c-tl" aria-hidden="true"><svg><use href="#corner-seal"/></svg></div>
+      <div class="corner c-tr" aria-hidden="true"><svg><use href="#corner-seal"/></svg></div>
+      <div class="corner c-bl" aria-hidden="true"><svg><use href="#corner-seal"/></svg></div>
+      <div class="corner c-br" aria-hidden="true"><svg><use href="#corner-seal"/></svg></div>
       <p class="flight-title">Tiny Worlds Kilometers :<br>A Village at Mount Fuji</p>
       <p class="loader-status" id="loader-status" aria-live="polite">The morning is on its way</p>
     </div>
