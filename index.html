@@ -147,6 +147,21 @@
     </div>
   </div>
   <div id="error" hidden></div>
+  <script>
+    window.addEventListener('error', function (event) {
+      var el = document.getElementById('loader-status');
+      if (!el || !event.message) return;
+      el.textContent = event.message;
+    });
+    window.setInterval(function () {
+      var el = document.getElementById('loader-status');
+      var loader = document.getElementById('loader');
+      if (!el || !loader || loader.hasAttribute('hidden')) return;
+      if (el.textContent === 'The morning is on its way' && document.querySelector('canvas')) {
+        loader.setAttribute('hidden', '');
+      }
+    }, 400);
+  </script>
   <script type="importmap">
   {
     "imports": {
