@@ -17,7 +17,54 @@ import { createPerimeter } from './perimeter.js';
 import { updateLitMaterials } from './shaders.js';
 import { HOUSES } from './layout.js';
 
-const renderer = new THREE.WebGLRenderer({
+const loader = document.querySelector('#loader');
+const statusLine = document.querySelector('#loader-status');
+const errorBox = document.querySelector('#error');
+
+function say(text) {
+  if (statusLine) statusLine.textContent = text;
+}
+
+function afterPaint() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+}
+
+function showError(err) {
+  loader?.setAttribute('hidden', '');
+  if (errorBox) {
+    errorBox.hidden = false;
+    errorBox.textContent = 'The village failed to awaken.\n' + (err instanceof Error ? err.message : String(err));
+  }
+  console.error(err);
+}
+
+let renderer;
+let scene;
+let camera;
+let clock;
+let input;
+let rig;
+let sky;
+let celestial;
+let terrain;
+let water;
+let village;
+let props;
+let shrines;
+let villagers;
+let patrol;
+let perimeter;
+let shadowAt = 1;
+
+awaken().catch(showError);
+
+async function awaken() {
+  say('The meadow wakes');
+  await afterPaint();
+
+  renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: 'high-performance',
 });
@@ -25,34 +72,61 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
-let shadowAt = 1;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.setClearColor('#d5e4da');
 document.body.prepend(renderer.domElement);
 
-const scene = new THREE.Scene();
+scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2('#e7f0e6', 0.00048);
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.6, 9000);
+camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.6, 9000);
 camera.layers.enable(1);
-const clock = createClock();
-const input = createInput();
-const rig = createCameraRig(camera);
+clock = createClock();
+input = createInput();
+rig = createCameraRig(camera);
 const textures = createTextures();
-const sky = createSky(scene, camera);
-const celestial = createCelestial(scene, textures);
-const terrain = createTerrain(scene, HOUSES);
-const water = createWater(scene, terrain);
-const village = createVillage(scene, terrain, textures);
+
+say('The sky takes its colour');
+await afterPaint();
+sky = createSky(scene, camera);
+celestial = createCelestial(scene, textures);
+
+say('The ground is laid toward Fuji');
+await afterPaint();
+terrain = createTerrain(scene, HOUSES);
+
+say('The stream finds its banks');
+await afterPaint();
+water = createWater(scene, terrain);
+
+say('The houses rise');
+await afterPaint();
+village = createVillage(scene, terrain, textures);
+
+say('Sakura take their places');
+await afterPaint();
 createVegetation(scene, terrain, textures);
-const props = createProps(scene, terrain, textures);
-const shrines = createShrines(scene, terrain, textures);
-const villagers = createVillagers(scene, terrain);
-const patrol = createPatrol(scene, terrain);
-const digiwall = new URLSearchParams(window.location.search).has('digiwall');
-const perimeter = digiwall ? createPerimeter(scene, terrain) : null;
+
+say('Lanes and lanterns are set');
+await afterPaint();
+props = createProps(scene, terrain, textures);
+
+say('The shrines are raised');
+await afterPaint();
+shrines = createShrines(scene, terrain, textures);
+
+say('People step into the streets');
+await afterPaint();
+villagers = createVillagers(scene, terrain);
+
+say('Horses take the patrol');
+await afterPaint();
+patrol = createPatrol(scene, terrain);
+perimeter = new URLSearchParams(window.location.search).has('digiwall')
+  ? createPerimeter(scene, terrain)
+  : null;
 
 function fit() {
   const width = window.innerWidth || document.documentElement.clientWidth;
@@ -116,6 +190,9 @@ function restStatic(root) {
     obj.matrixAutoUpdate = false;
   });
 }
+
+say('The first light settles');
+await afterPaint();
 restStatic(scene);
 
 let last = performance.now();
@@ -127,3 +204,11 @@ function frame(now) {
 }
 paint(0);
 requestAnimationFrame(frame);
+
+if (loader) {
+  loader.classList.add('leaving');
+  const dismiss = () => loader.setAttribute('hidden', '');
+  loader.addEventListener('transitionend', dismiss, { once: true });
+  window.setTimeout(dismiss, 900);
+}
+}
